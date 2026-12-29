@@ -1,0 +1,236 @@
+```html
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+
+{% block title %}داشبورد من | کافه هارمونی{% endblock %}
+
+{% block content %}
+
+<section class="page-head admin-head">
+    <div>
+        <span class="kicker">MY HARMONY ACCOUNT</span>
+        <h1 style="margin-top:12px">سلام، خوش اومدی!</h1>
+        <p>اینجا می‌تونی سفارش‌ها، کوپن‌ها و امتیازهای باشگاه مشتریان رو مدیریت کنی.</p>
+    </div>
+
+    <a class="btn btn-primary" href="{{ url_for('menu') }}">
+        {{ icon('menu') }} مشاهده منو
+    </a>
+</section>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span class="stat-ico">{{ icon('cup') }}</span>
+        <b>{{ user.mobile }}</b>
+        <small>شماره موبایل</small>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-ico">{{ icon('cart') }}</span>
+        <b>{{ orders|length }}</b>
+        <small>تعداد سفارش‌ها</small>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-ico">{{ icon('chocolate_gift') }}</span>
+        <b>{{ coupons|length }}</b>
+        <small>کوپن‌های صادرشده</small>
+    </div>
+
+</div>
+
+<section class="reward-card">
+
+    <div class="reward-head">
+        <h2>باشگاه مشتریان هارمونی</h2>
+        <span class="badge badge-pending">HARMONY REWARDS</span>
+    </div>
+
+    <p class="muted" style="margin-bottom:18px">
+        با هر ۵ خرید تأییدشده، یک شکلات رایگان هدیه بگیر!
+    </p>
+
+    <div class="reward-steps">
+        {% for i in range(5) %}
+            <div class="reward-step {% if used > i %}done{% endif %}"></div>
+        {% endfor %}
+    </div>
+
+    <div class="reward-meta">
+        <span>{{ used }} از ۵ خرید</span>
+        <span>{{ progress }}%</span>
+    </div>
+
+    {% if reward_ready %}
+        <div class="reward-ready">
+            {{ icon('chocolate_gift') }}
+            تبریک! پاداش شکلات رایگان شما آماده است.
+        </div>
+    {% else %}
+        <p class="muted small">
+            فقط {{ remaining }} خرید تأییدشده دیگر تا دریافت جایزه باقی مانده!
+        </p>
+    {% endif %}
+
+</section>
+
+<div class="dash-grid">
+
+    <section class="dash-card">
+
+        <div class="admin-head" style="margin-bottom:18px">
+            <h2 style="font-size:17px">سفارش‌های من</h2>
+
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('menu') }}">
+                سفارش جدید
+            </a>
+        </div>
+
+        {% if orders %}
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>محصول</th>
+                        <th>تعداد</th>
+                        <th>مبلغ</th>
+                        <th>وضعیت</th>
+                        <th>تاریخ</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>{{ order.product_name }}</td>
+                        <td>{{ order.quantity }}</td>
+                        <td>{{ order.total_amount|money }}</td>
+                        <td>
+                            {% if order.status == 'pending' %}
+                                <span class="badge badge-pending">در انتظار بررسی</span>
+                            {% elif order.status == 'approved' %}
+                                <span class="badge badge-active">تأیید شده</span>
+                            {% elif order.status == 'rejected' %}
+                                <span class="badge badge-rejected">رد شده</span>
+                            {% else %}
+                                <span class="badge badge-used">{{ order.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ order.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="empty-cart">
+            <div class="empty-cart-icon">
+                {{ icon('cart') }}
+            </div>
+
+            <h2>هنوز سفارشی ثبت نکردی!</h2>
+            <p class="muted">اولین نوشیدنی مورد علاقه‌ات رو انتخاب کن.</p>
+
+            <a class="btn btn-primary" href="{{ url_for('menu') }}">
+                مشاهده منوی کافه
+            </a>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <section class="dash-card">
+
+        <div class="admin-head" style="margin-bottom:18px">
+            <h2 style="font-size:17px">کوپن‌های من</h2>
+            <span class="badge badge-issued">{{ coupons|length }} کوپن</span>
+        </div>
+
+        {% if coupons %}
+
+            <ul class="coupon-list">
+
+                {% for coupon in coupons %}
+                <li style="padding:13px 0;border-bottom:1px solid var(--line);display:block">
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+
+                        <div>
+                            <b style="font-size:13px">{{ coupon.title }}</b>
+
+                            <div class="muted small" style="margin-top:5px">
+                                {% if coupon.is_used %}
+                                    این کوپن استفاده شده است.
+                                {% else %}
+                                    قابل استفاده در کافه
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if coupon.is_used %}
+                            <span class="badge badge-used">استفاده شده</span>
+                        {% else %}
+                            <span class="badge badge-active">فعال</span>
+                        {% endif %}
+
+                    </div>
+
+                    <div style="margin-top:12px">
+                        <span class="code-pill">{{ coupon.code }}</span>
+                    </div>
+
+                </li>
+                {% endfor %}
+
+            </ul>
+
+        {% else %}
+
+            <div class="empty-cart" style="padding:35px 12px">
+                <div class="empty-cart-icon">
+                    {{ icon('chocolate_gift') }}
+                </div>
+
+                <h2 style="font-size:15px">هنوز کوپنی نداری</h2>
+
+                <p class="muted small">
+                    بعد از تأیید سفارش، کوپن‌هایت اینجا نمایش داده می‌شوند.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+<section style="margin-top:22px">
+
+    <div class="hero-badge" style="justify-content:space-between;flex-wrap:wrap">
+
+        <div style="display:flex;align-items:center;gap:14px">
+            <div class="hero-badge-cup">
+                {{ icon('cup') }}
+            </div>
+
+            <div>
+                <b>یک تجربه تازه در انتظارته</b>
+                <span>از منوی هارمونی نوشیدنی مورد علاقه‌ات رو انتخاب کن.</span>
+            </div>
+        </div>
+
+        <a class="btn btn-primary" href="{{ url_for('menu') }}">
+            رفتن به منو
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
+```

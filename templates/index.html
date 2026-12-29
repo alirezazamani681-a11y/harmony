@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}خانه | کافه هارمونی{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <span class="kicker">CAFE HARMONY</span>
+    <h1>یک لحظه هماهنگی، در فنجان شما</h1>
+    <p>قهوه‌های دست‌چین، دمنوش‌های گیاهی و نوشیدنی‌های خنک — همه با عشق در کافه هارمونی.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="{{ url_for('menu') }}">{{ icon('menu') }} مشاهدهٔ منوی کامل</a>
+      {% if current_user %}
+        <a class="btn btn-ghost" href="{{ url_for('cart_view') }}">{{ icon('cart') }} سبد خرید</a>
+      {% else %}
+        <a class="btn btn-ghost" href="{{ url_for('register') }}">عضو شوید</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="hero-art">
+    <div class="machine">
+      <div class="machine-top"></div>
+      <div class="machine-body">
+        <div class="machine-light"></div>
+        <div class="machine-spout"></div>
+      </div>
+      <div class="stream"></div>
+      <div class="cup">
+        <div class="cup-body"></div>
+        <div class="cup-handle"></div>
+        <div class="cup-coffee"></div>
+      </div>
+      <div class="steam"><span></span><span></span><span></span></div>
+      <div class="beans">
+        <span class="bean b1"></span><span class="bean b2"></span>
+        <span class="bean b3"></span><span class="bean b4"></span>
+      </div>
+      <div class="saucer"></div>
+    </div>
+
+    <div class="hero-badge">
+      <div class="hero-badge-cup">{{ icon('cup') }}</div>
+      <div>
+        <b>قهوهٔ تازه، هر روز</b>
+        <span>دم‌آوری دستی با دانه‌های منتخب</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="why-section">
+  <h2 class="section-title">چرا از کافه هارمونی خرید کنیم؟</h2>
+
+  <div class="faq">
+    <details class="faq-item">
+      <summary>قهوه‌های دست‌چین و تازه</summary>
+      <p>هر فنجان با دانه‌های تازه و دم‌آوری دقیق آماده می‌شه تا طعم واقعی قهوه رو حس کنی.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>باشگاه مشتریان و جایزه</summary>
+      <p>هر ۵ خرید تأییدشده = یک شکلات رایگان {{ icon('chocolate_gift') }} — خریدهای تو همیشه ارزشمندن.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>پرداخت ساده کارت‌به‌کارت</summary>
+      <p>بدون درگاه پیچیده؛ سفارش بده، کارت‌به‌کارت کن، رسید بفرست و کوپن بگیر.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>تنوع کامل نوشیدنی‌ها</summary>
+      <p>از اسپرسو و لاته تا دمنوش‌های گیاهی و موهیتوهای خنک — برای هر سلیقه‌ای.</p>
+    </details>
+  </div>
+
+  <div class="manager-card">
+    <div class="manager-photo">
+      <img src="{{ url_for('static', filename='manager.jpg') }}" alt="آقا محمد - مدیریت کافه هارمونی">
+    </div>
+    <div class="manager-info">
+      <span class="kicker">MANAGEMENT</span>
+      <h3>با مدیریت آقا محمد</h3>
+      <p>کافه هارمونی با عشق و وسواس آقا محمد اداره می‌شه؛ کسی که کیفیت هر فنجان و رضایت هر مشتری براش خط قرمزه. از انتخاب دانه‌های قهوه تا پذیرایی گرم، همه‌چیز زیر نظر ایشونه.</p>
+      <div class="manager-badges">
+        <span class="badge badge-active">کیفیت تضمینی</span>
+        <span class="badge badge-issued">پذیرایی گرم</span>
+        <span class="badge badge-pending">سفارش دقیق</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if top %}
+<section class="featured-section">
+  <h2 class="section-title">پرفروش‌های این هفته</h2>
+  <div class="product-grid">
+    {% for t in top %}
+      <div class="product-card">
+        <div class="product-emoji" style="height:80px">
+          {{ icon('espresso') }}
+        </div>
+        <div class="product-body">
+          <h3>{{ t.name }}</h3>
+          <span class="product-cat">{{ t.cnt|fa }} بار سفارش داده شده</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="featured-section">
+  <h2 class="section-title">محبوب‌ترین‌های کافه</h2>
+  <div class="product-grid">
+    {% for p in products %}
+      <div class="product-card">
+        <div class="product-emoji">
+          {% if p.image %}
+            <img src="{{ url_for('product_image', filename=p.image) }}" alt="{{ p.name }}">
+          {% else %}
+            {{ icon(p.emoji if p.emoji in ['espresso','tea','cold','mint','dessert','chocolate','spark'] else 'cup') }}
+          {% endif %}
+        </div>
+        <div class="product-body">
+          <h3>{{ p.name }}</h3>
+          <span class="product-cat">{{ p.category }}</span>
+          {% if p.ingredients %}<p class="product-ing">🧾 {{ p.ingredients }}</p>{% endif %}
+          {% if p.description %}<p class="product-desc">{{ p.description }}</p>{% endif %}
+          <div class="product-foot">
+            <span class="price">{{ p.price|money }}</span>
+            <form method="post" action="{{ url_for('cart_add', pid=p.id) }}" style="margin-right:auto">
+              <input type="hidden" name="next" value="{{ url_for('index') }}">
+              <button class="btn btn-primary btn-sm" type="submit">+ افزودن به سبد</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="testimonials-section">
+  <h2 class="section-title">نظر مشتری‌های ما</h2>
+
+  <div class="testimonials-viewport">
+    <div class="testimonials-track" id="testimonialsTrack">
+      {% for t in testimonials %}
+        <div class="testimonial-card">
+          <div class="stars">{% for i in range(1,6) %}{% if i <= t.stars %}★{% else %}☆{% endif %}{% endfor %}</div>
+          <p>{{ t.text }}</p>
+          <b>— {{ t.name }}</b>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="slider-dots" id="sliderDots"></div>
+
+  <details class="faq-item testimonial-form">
+    <summary>ثبت نظر جدید</summary>
+    <form method="post" action="{{ url_for('testimonial_add') }}" class="form" style="margin-top:12px">
+      <label>نام شما
+        <input type="text" name="name" required placeholder="مثلاً علی">
+      </label>
+      <label>امتیاز (۱ تا ۵)
+        <select name="stars" style="padding:10px;border-radius:10px;border:1px solid var(--line);background:#fffdf8;font-family:inherit">
+          <option value="5">★★★★★</option>
+          <option value="4">★★★★☆</option>
+          <option value="3">★★★☆☆</option>
+          <option value="2">★★☆☆☆</option>
+          <option value="1">★☆☆☆☆</option>
+        </select>
+      </label>
+      <label>متن نظر
+        <textarea name="text" rows="3" required style="padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fffdf8;font-family:inherit;font-size:13px"></textarea>
+      </label>
+      <button class="btn btn-primary" type="submit">ارسال نظر</button>
+      <p class="muted small">نظرت بعد از تأیید مدیریت نمایش داده می‌شه.</p>
+    </form>
+  </details>
+</section>
+
+<script>
+(function () {
+  const track = document.getElementById('testimonialsTrack');
+  const dots = document.getElementById('sliderDots');
+  if (!track) return;
+
+  const cards = Array.from(track.querySelectorAll('.testimonial-card'));
+  if (cards.length === 0) {
+    track.innerHTML = '<div class="testimonial-card"><div class="stars">★★★★★</div><p>هنوز نظری ثبت نشده. اولین نفر باش!</p><b>— شما</b></div>';
+    return;
+  }
+
+  const perPage = 3;
+  const total = cards.length;
+  const pages = Math.max(1, Math.ceil(total / perPage));
+  let page = 0;
+
+  function renderDots() {
+    dots.innerHTML = '';
+    if (pages <= 1) return;
+    for (let i = 0; i < pages; i++) {
+      const b = document.createElement('button');
+      b.className = 'dot' + (i === page ? ' active' : '');
+      b.addEventListener('click', () => { page = i; apply(); });
+      dots.appendChild(b);
+    }
+  }
+
+  function apply() {
+    if (pages <= 1) {
+      track.style.transform = 'translateX(0)';
+      renderDots();
+      return;
+    }
+    const pct = page * 100;
+    track.style.transform = `translateX(-${pct}%)`;
+    renderDots();
+  }
+
+  apply();
+
+  if (pages > 1) {
+    setInterval(() => {
+      page = (page + 1) % pages;
+      apply();
+    }, 5000);
+  }
+})();
+</script>
+{% endblock %}
